@@ -2,6 +2,7 @@ package br.com.zenon;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.stream.Stream;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -15,10 +16,29 @@ public class Main {
 
         IO.println("----------------------------------------------------------------------");
         var transactionIngestor = new TransactionIngestor();
-        List<Transaction> transactions = transactionIngestor.read("data/paysim_with_bad_data.csv");
+        List<Transaction> transactions = transactionIngestor.read("data/PS_20174392719_1491204439457_log.csv", 50000);
         IO.println("Transactions: " + transactions.size());
         transactions.stream().limit(10).forEach(IO::println);
 
+
+        var fraudAnalyzer = new FraudAnalyzer(transactions);
+        List<Transaction> transactions02 = fraudAnalyzer.readIsFaud();
+        List<Transaction> transactions03 = fraudAnalyzer.readIsFaudValueLarger( 3);
+        IO.println("1. Total de Fraudes: " + transactions02.size());
+
+        IO.println("2. Top: " + transactions03.size() + " Fraudes de Maior Valor:" );
+        transactions03.stream()
+                .map(Transaction::amount)
+                .forEach(amount -> IO.println(amount.toPlainString()));
+
+        List<String> transactions04 = fraudAnalyzer.readIsFaudLargerClients(5);
+
+        IO.println("3. Clientes Suspeitos:");
+
+
+        IO.println("4. Prejuízo Total: " + fraudAnalyzer.calculateTotalFraud());
+
+        IO.println("5. Fraudes por Tipo: \n" + fraudAnalyzer.countFraudByType());
 
 
     }

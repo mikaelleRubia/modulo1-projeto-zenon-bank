@@ -1,21 +1,19 @@
 package br.com.zenon;
-import javax.swing.text.html.Option;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 
 public class TransactionIngestor {
-    public List<Transaction> read(String filename){
+    public List<Transaction> read(String filename,int limit){
         Path path = Path.of(filename);
         try{
            List<String> lines =  Files.readAllLines(path);
            return lines.stream()
                    .skip(1)
-                   .limit(1000)
+                   .limit(limit)
                    .map(this::parseTransaction)
                    .filter(Optional::isPresent)
                    .map(Optional::get)
