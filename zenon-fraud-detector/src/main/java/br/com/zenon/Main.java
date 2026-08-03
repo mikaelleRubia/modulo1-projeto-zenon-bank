@@ -16,7 +16,7 @@ public class Main {
 
         IO.println("----------------------------------------------------------------------");
         var transactionIngestor = new TransactionIngestor();
-        List<Transaction> transactions = transactionIngestor.read("data/PS_20174392719_1491204439457_log.csv", 50000);
+        List<Transaction> transactions = transactionIngestor.read("data/PS_20174392719_1491204439457_log.csv", 100000);
         IO.println("Transactions: " + transactions.size());
         transactions.stream().limit(10).forEach(IO::println);
 
@@ -35,10 +35,35 @@ public class Main {
 
         IO.println("3. Clientes Suspeitos:");
 
-
         IO.println("4. Prejuízo Total: " + fraudAnalyzer.calculateTotalFraud());
 
         IO.println("5. Fraudes por Tipo: \n" + fraudAnalyzer.countFraudByType());
+
+
+
+        TransactionRepository transactionRepository;
+        transactionRepository = new TransactionListRepository(transactions);
+        var name = "C123100681m";
+        transactionRepository.findByOriginName(name)
+                .ifPresentOrElse(IO::println,() -> IO.println("Transacao não encontrada"));
+
+        long startTimeList = System.nanoTime();
+        var existingOriginName = "C1868032458";
+        transactionRepository.findByOriginName(existingOriginName)
+                .ifPresentOrElse(IO::println,() -> IO.println("Transacao não encontrada"));
+
+        long endTimeList = System.nanoTime();
+        IO.println("Time to find transaction by name: " + (endTimeList - startTimeList) / 1_000_000.0 + " nanoseconds");
+
+
+        transactionRepository = new TransactionMapRepository(transactions);
+        startTimeList = System.nanoTime();
+        existingOriginName = "C1868032458";
+        transactionRepository.findByOriginName(existingOriginName)
+                .ifPresentOrElse(IO::println,() -> IO.println("Transacao não encontrada"));
+
+        endTimeList = System.nanoTime();
+        IO.println("Time to find transactionMAP by name: " + (endTimeList - startTimeList) / 1_000_000.0 + " nanoseconds");
 
 
     }
